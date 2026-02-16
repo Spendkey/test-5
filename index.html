@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spendkey Commercial Operating System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.2) 100%), 
+                        linear-gradient(90deg, rgb(2, 12, 27) 0%, rgb(2, 12, 27) 100%);
+            overflow-x: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #container {
+            position: relative;
+            width: 1350px;
+            height: 1850px;
+            border: 1px solid black;
+            margin: 0 auto;
+        }
+
+        .absolute {
+            position: absolute;
+        }
+
+        /* Glow effect for clickable terms */
+        .clickable-term {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clickable-term:hover {
+            text-shadow: 0 0 8px rgba(95, 251, 241, 0.4),
+                         0 0 12px rgba(95, 251, 241, 0.2);
+            color: #5ffbf1;
+        }
+
+        /* Backdrop blur when tooltip is active */
+        .blur-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            animation: backdropFadeIn 0.3s ease;
+        }
+
+        @keyframes backdropFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Tooltip styles */
+        .tooltip {
+            position: fixed;
+            background: linear-gradient(135deg, rgb(15, 23, 42) 0%, rgb(30, 41, 59) 50%, rgb(15, 23, 42) 100%);
+            border: 2px solid rgba(95, 251, 241, 0.6);
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 512px;
+            z-index: 10000;
+            box-shadow: 0 0 40px rgba(95, 251, 241, 0.4), 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: tooltipFadeIn 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes tooltipFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(95, 251, 241, 0.03) 0%, rgba(59, 130, 246, 0.03) 100%);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .tooltip-close-text {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 10px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .tooltip-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tooltip-term {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+            flex: 1;
+        }
+
+        .tooltip-category {
+            flex-shrink: 0;
+            background: #00A8FD;
+            border: none;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .tooltip-explanation {
+            color: rgb(203, 213, 225);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* SVG styles */
+        svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Background gradient panel */
+        .bg-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.6) 0%, rgba(13, 27, 42, 0.8) 100%);
+            box-shadow: 0 0 20px rgba(95, 251, 241, 0.15), 0 0 40px rgba(95, 251, 241, 0.08);
+            border: 1px solid rgba(95, 251, 241, 0.3);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        /* Text styles */
+        .text-white { color: white; }
+        .text-cyan { color: #5ffbf1; }
+        .text-blue { color: #3b82f6; }
+        .text-slate { color: #cbd5e1; }
+        .text-gray { color: #94a3b8; }
+        .text-black { color: black; }
+        .text-green { color: #9bffb6; }
+
+        /* Font weights */
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-regular { font-weight: 400; }
+
+        /* Whitespace */
+        .whitespace-pre-wrap { white-space: pre-wrap; }
+        .whitespace-nowrap { white-space: nowrap; }
+
+        /* Z-index */
+        .z-0 { z-index: 0; }
+        .z-1 { z-index: 1; }
+        .z-10 { z-index: 10; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- Main Title -->
+        <div class="clickable-term" style="position: absolute; left: 87px; top: 55px; font-size: 40px; color: #5ffbf1; font-weight: 700; letter-spacing: 2px; cursor: pointer;" data-term="Spendkey Commercial Operating System">
+            Spendkey Commercial Operating System
+        </div>
+
+        <!-- Commercial Control Domains Section -->
+        <div style="position: absolute; left: 88px; top: 156px; width: 1174px; height: 172px;">
+            <svg style="width: 1182px; height: 180px;" fill="none" preserveAspectRatio="none" viewBox="0 0 1182 180">
+                <g filter="url(#filter0_d_1_176)">
+                    <path d="M4 12C4 5.37258 9.37258 0 16 0H1166C1172.63 0 1178 5.37258 1178 12V160C1178 166.627 1172.63 172 1166 172H16C9.3726 172 4 166.627 4 160V12Z" fill="url(#paint0_linear_1_176)" fill-opacity="0.4"/>
+                    <path d="M16 1H1166C1172.08 1 1177 5.92487 1177 12V160C1177 166.075 1172.08 171 1166 171H16C9.92488 171 5 166.075 5 160V12C5 5.92487 9.92487 1 16 1Z" stroke="#D1DAE5" stroke-opacity="0.8"/>
+                </g>
+                <defs>
+                    <filter id="filter0_d_1_176" x="0" y="0" width="1182" height="180">
+                        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1_176"/>
+                        <feBlend in="SourceGraphic" in2="effect1_dropShadow_1_176" result="shape"/>
+                    </filter>
+                    <linearGradient id="paint0_linear_1_176" x1="31.9524" y1="-86" x2="1205.95" y2="-86">
+                        <stop stop-color="#0D1B2A"/>
+                        <stop offset="0.9999" stop-color="#0D1B2A"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <p class="absolute font-semibold text-white clickable-term" style="left: 107px; top: 175px; font-size: 25px; letter-spacing: 1.25px; line-height: normal;" data-term="Commercial Control Domains - Where authority shifts to the system">
+            Commercial Control Domains - Where authority shifts to the system
+        </p>
+
+        <!-- Control Domain Items (First Row) -->
+        <p class="absolute font-semibold text-cyan clickable-term" style="left: 107px; top: 224px; font-size: 12px; letter-spacing: 0.6px;" data-term="Negotiation">• Negotiation</p>
+        <p class="absolute font-semibold text-cyan clickable-term" style="left: 405px; top: 224px; font-size: 12px; letter-spacing: 0.6px;" data-term="Compliance and Risk">• Compliance and Risk</p>
+        <p class="absolute font-semibold text-cyan clickable-term" style="left: 703px; top: 223px; font-size: 12px; letter-spacing: 0.6px;" data-term="Sourcing">• Sourcing</p>
+
+        <!-- Control Domain Items (Second Row) -->
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 255px; font-size: 12px; letter-spacing: 0.6px;" data-term="Pricing and Margin">• Pricing and Margin</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 405px; top: 255px; font-size: 12px; letter-spacing: 0.6px;" data-term="Intake & Demand">• Intake & Demand</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 704px; top: 255px; font-size: 12px; letter-spacing: 0.6px;" data-term="Cash & Recovery">• Cash & Recovery</p>
+
+        <p class="absolute font-semibold text-white clickable-term" style="left: 107px; top: 291px; font-size: 14px; letter-spacing: 0.7px;" data-term="These are domains of enterprise authority, not point use cases.">
+            These are domains of enterprise authority, not point use cases.
+        </p>
+
+        <!-- Background Panel for 4 sections -->
+        <div class="absolute bg-panel" style="left: 70px; top: 345px; width: 1210px; height: 978px; z-index: 0;"></div>
+
+        <!-- Decision-First Commercial Control Plane Section -->
+        <div class="absolute" style="left: 88px; top: 364px; width: 1174px; height: 246px; background: rgba(15, 23, 42, 0.8); border: 1.5px solid #3b82f6; border-radius: 15px; z-index: 1;"></div>
+
+        <p class="absolute font-semibold text-white clickable-term z-10" style="left: 106.73px; top: 377px; font-size: 15px;" data-term="Spendkey CASSIAN">Spendkey CASSIAN</p>
+
+        <p class="absolute font-bold text-white clickable-term z-10" style="left: 106.73px; top: 407px; font-size: 25px; line-height: normal;" data-term="Decision-First Commercial Control Plane">
+            Decision-First Commercial Control Plane
+        </p>
+
+        <!-- Process Steps with Numbers -->
+        <div class="absolute z-10" style="left: 106.73px; top: 452px; width: 23.657px; height: 23.627px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 23.6574 23.6269">
+                <ellipse cx="11.8287" cy="11.8135" fill="#5FFBF1" rx="11.8287" ry="11.8135"/>
+            </svg>
+        </div>
+        <p class="absolute font-bold text-black z-10" style="left: 116.59px; top: 457px; font-size: 11px;">1</p>
+        <p class="absolute font-bold text-cyan z-10 clickable-term" style="left: 136.3px; top: 456px; font-size: 11px;" data-term="1. INGEST">INGEST</p>
+
+        <div class="absolute z-10" style="left: 241.77px; top: 452px; width: 23.657px; height: 23.627px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 23.6574 23.6269">
+                <ellipse cx="11.8287" cy="11.8135" fill="#5FFBF1" rx="11.8287" ry="11.8135"/>
+            </svg>
+        </div>
+        <p class="absolute font-bold text-black z-10" style="left: 250.64px; top: 456px; font-size: 11px;">2</p>
+        <p class="absolute font-bold text-cyan z-10 clickable-term" style="left: 271.35px; top: 457px; font-size: 11px;" data-term="2. REASON">REASON</p>
+
+        <div class="absolute z-10" style="left: 387.66px; top: 452px; width: 23.657px; height: 23.627px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 23.6574 23.6269">
+                <ellipse cx="11.8287" cy="11.8135" fill="#5FFBF1" rx="11.8287" ry="11.8135"/>
+            </svg>
+        </div>
+        <p class="absolute font-bold text-black z-10" style="left: 396.53px; top: 456px; font-size: 11px;">3</p>
+        <p class="absolute font-bold text-cyan z-10 clickable-term" style="left: 418.22px; top: 456px; font-size: 11px;" data-term="3. DECIDE">DECIDE</p>
+
+        <div class="absolute z-10" style="left: 531.58px; top: 452px; width: 23.657px; height: 23.627px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 23.6574 23.6269">
+                <ellipse cx="11.8287" cy="11.8135" fill="#5FFBF1" rx="11.8287" ry="11.8135"/>
+            </svg>
+        </div>
+        <p class="absolute font-bold text-black z-10" style="left: 539.46px; top: 455px; font-size: 11px;">4</p>
+        <p class="absolute font-bold text-cyan z-10 clickable-term" style="left: 561.15px; top: 456px; font-size: 11px;" data-term="4. GOVERN">GOVERN</p>
+
+        <!-- Arrows between steps -->
+        <div class="absolute z-10" style="left: 188.05px; top: 465px; width: 42.386px; height: 0;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 43.1362 11.0459">
+                <path d="M42.9166 6.0533C43.2095 5.76041 43.2095 5.28553 42.9166 4.99264L38.1436 0.21967C37.8507 -0.0732231 37.3758 -0.0732231 37.0829 0.21967C36.79 0.512564 36.79 0.987437 37.0829 1.28033L41.3256 5.52297L37.0829 9.76561C36.79 10.0585 36.79 10.5334 37.0829 10.8263C37.3758 11.1192 37.8507 11.1192 38.1436 10.8263L42.9166 6.0533ZM0 5.52297V6.27297H42.3862V5.52297V4.77297H0V5.52297Z" fill="#3B82F6"/>
+            </svg>
+        </div>
+        <div class="absolute z-10" style="left: 328.52px; top: 465px; width: 42.386px; height: 0;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 43.1362 11.0459">
+                <path d="M42.9166 6.0533C43.2095 5.76041 43.2095 5.28553 42.9166 4.99264L38.1436 0.21967C37.8507 -0.0732231 37.3758 -0.0732231 37.0829 0.21967C36.79 0.512564 36.79 0.987437 37.0829 1.28033L41.3256 5.52297L37.0829 9.76561C36.79 10.0585 36.79 10.5334 37.0829 10.8263C37.3758 11.1192 37.8507 11.1192 38.1436 10.8263L42.9166 6.0533ZM0 5.52297V6.27297H42.3862V5.52297V4.77297H0V5.52297Z" fill="#3B82F6"/>
+            </svg>
+        </div>
+        <div class="absolute z-10" style="left: 468.49px; top: 465px; width: 42.386px; height: 0;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 43.1362 11.0459">
+                <path d="M42.9166 6.0533C43.2095 5.76041 43.2095 5.28553 42.9166 4.99264L38.1436 0.21967C37.8507 -0.0732231 37.3758 -0.0732231 37.0829 0.21967C36.79 0.512564 36.79 0.987437 37.0829 1.28033L41.3256 5.52297L37.0829 9.76561C36.79 10.0585 36.79 10.5334 37.0829 10.8263C37.3758 11.1192 37.8507 11.1192 38.1436 10.8263L42.9166 6.0533ZM0 5.52297V6.27297H42.3862V5.52297V4.77297H0V5.52297Z" fill="#3B82F6"/>
+            </svg>
+        </div>
+
+        <!-- Step descriptions -->
+        <p class="absolute font-regular text-gray z-10 clickable-term" style="left: 106.73px; top: 482px; font-size: 10px; width: 96.601px; line-height: normal;" data-term="Multi-source commercial reality (structured + unstructured data)">
+            Multi-source commercial reality (structured + unstructured data)
+        </p>
+        <p class="absolute font-regular text-gray z-10 clickable-term" style="left: 241.77px; top: 482px; font-size: 10px; width: 123.216px; line-height: normal;" data-term="AI agent reason across contracts, pricing, obligation and spend">
+            AI agent reason across contracts, pricing, obligation and spend
+        </p>
+        <p class="absolute font-regular text-gray z-10 clickable-term" style="left: 383.72px; top: 482px; font-size: 10px; width: 123.216px; line-height: normal;" data-term="Prioritised, defensible commercial decisions (before transactions occur)">
+            Prioritised, defensible commercial decisions (before transactions occur)
+        </p>
+        <p class="absolute font-regular text-gray z-10 clickable-term" style="left: 531.58px; top: 482px; font-size: 10px; width: 123.216px; line-height: normal;" data-term="Human validation, auditability, and policy control">
+            Human validation, auditability, and policy control
+        </p>
+
+        <!-- Autonomous Commercial Control Agents -->
+        <p class="absolute font-bold text-cyan z-10 clickable-term" style="left: 778px; top: 407px; font-size: 14px;" data-term="Autonomous Commercial Control Agents">
+            Autonomous Commercial Control Agents
+        </p>
+        <p class="absolute font-semibold text-slate z-10 clickable-term" style="left: 778.01px; top: 438px; font-size: 11px;" data-term="Margin & Value Control">• Margin & Value Control</p>
+        <p class="absolute font-semibold text-slate z-10 clickable-term" style="left: 778.01px; top: 462px; font-size: 11px;" data-term="Contract & Obligation Control">• Contract & Obligation Control</p>
+        <p class="absolute font-semibold text-slate z-10 clickable-term" style="left: 778.01px; top: 486px; font-size: 11px;" data-term="Pricing, Index & Inflation Control">• Pricing, Index & Inflation Control</p>
+        <p class="absolute font-semibold text-slate z-10 clickable-term" style="left: 778.01px; top: 510px; font-size: 11px;" data-term="Negotiation & Scenario Control">• Negotiation & Scenario Control</p>
+        <p class="absolute font-semibold text-slate z-10 clickable-term" style="left: 778.01px; top: 534px; font-size: 11px;" data-term="Supplier & Counterparty Control">• Supplier & Counterparty Control</p>
+        <p class="absolute font-semibold text-cyan z-10 clickable-term" style="left: 778px; top: 560px; font-size: 14px;" data-term="These are control agents, not analytics bots.">
+            These are control agents, not analytics bots.
+        </p>
+
+        <p class="absolute font-bold text-white z-10 clickable-term" style="left: 107px; top: 572px; font-size: 14px;" data-term="Decisions before transactions or workflow">
+            Decisions before transactions or workflow
+        </p>
+
+        <!-- Arrows between sections -->
+        <div class="absolute z-10" style="left: 444px; top: 608px; width: 8.66px; height: 36px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 8.66025 36">
+                <path d="M4.33013 0L0 7.5H8.66025L4.33013 0ZM4.33013 36H5.08013V6.75H4.33013H3.58013V36H4.33013Z" fill="#3B82F6"/>
+            </svg>
+        </div>
+        <div class="absolute z-10" style="left: 430px; top: 609px; width: 8.66px; height: 35px; transform: scaleY(-1) rotate(180deg);">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 8.66025 35">
+                <path d="M4.33013 35L8.66025 27.5H0L4.33013 35ZM4.33013 28.25H5.08013V0H4.33013H3.58013V28.25H4.33013Z" fill="#3B82F6"/>
+            </svg>
+        </div>
+
+        <p class="absolute font-semibold text-white clickable-term" style="left: 285px; top: 618px; font-size: 11px;" data-term="Decisions power control">Decisions power control</p>
+        <p class="absolute font-semibold text-white clickable-term" style="left: 449px; top: 618px; font-size: 11px;" data-term="Control validates decisions">Control validates decisions</p>
+
+        <!-- Sales-Supply-Cash Control Loop Section -->
+        <div class="absolute" style="left: 88px; top: 646px; width: 1174px; height: 246px;">
+            <svg style="width: 1194px; height: 266px;" fill="none" preserveAspectRatio="none" viewBox="0 0 1194 266">
+                <g filter="url(#filter0_dd_1_198)">
+                    <path d="M10 26C10 17.1634 17.1634 10 26 10H1168C1176.84 10 1184 17.1634 1184 26V240C1184 248.837 1176.84 256 1168 256H26C17.1634 256 10 248.837 10 240V26Z" fill="#0F172A" fill-opacity="0.8"/>
+                    <path d="M26 11H1168C1176.28 11 1183 17.7157 1183 26V240C1183 248.284 1176.28 255 1168 255H26C17.7157 255 11 248.284 11 240V26C11 17.7157 17.7157 11 26 11Z" stroke="#3B82F6" stroke-width="2"/>
+                </g>
+                <defs>
+                    <filter id="filter0_dd_1_198" x="0" y="0" width="1194" height="266">
+                        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset/>
+                        <feGaussianBlur stdDeviation="5"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1_198"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="effect1_dropShadow_1_198" result="effect2_dropShadow_1_198"/>
+                        <feBlend in="SourceGraphic" in2="effect2_dropShadow_1_198" result="shape"/>
+                    </filter>
+                </defs>
+            </svg>
+        </div>
+
+        <p class="absolute font-bold text-cyan clickable-term" style="left: 107px; top: 661px; font-size: 15px; letter-spacing: 0.75px;" data-term="ERP-native blind spot">ERP-native blind spot</p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 687px; font-size: 25px; letter-spacing: 1.25px; line-height: normal;" data-term="Sales-Supply-Cash Control Loop">
+            Sales-Supply-Cash Control Loop
+        </p>
+
+        <p class="absolute font-bold text-cyan clickable-term" style="left: 107px; top: 735px; font-size: 12px;" data-term="Triangulates">Triangulates</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 760px; font-size: 11px;" data-term="Sales contracts & commercial commitments">• Sales contracts & commercial commitments</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 785px; font-size: 11px;" data-term="Supply Contracts & SoWs">• Supply Contracts & SoWs</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 809px; font-size: 11px;" data-term="Actual spend, invoices & cash">• Actual spend, invoices & cash</p>
+
+        <p class="absolute font-bold text-cyan clickable-term" style="left: 503px; top: 735px; font-size: 12px;" data-term="Prevents">Prevents</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 503px; top: 760px; font-size: 11px;" data-term="Margin Leakage">• Margin Leakage</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 503px; top: 784px; font-size: 11px;" data-term="Back-to-back obligations conflicts">• Back-to-back obligations conflicts</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 503px; top: 808px; font-size: 11px;" data-term="Price-pass through failure">• Price-pass through failure</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 503px; top: 832px; font-size: 11px;" data-term="Inflation & SLA Misalignment">• Inflation & SLA Misalignment</p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 858px; font-size: 14px; letter-spacing: 0.7px; width: 813px;" data-term="Control shifts from transactions to commitments, before value is lost.">
+            Control shifts from transactions to commitments, before value is lost.
+        </p>
+        <p class="absolute font-semibold text-white clickable-term" style="left: 767px; top: 858px; font-size: 14px; width: 316px;" data-term="The first control loop that displaces ERP trust">
+            The first control loop that displaces ERP trust
+        </p>
+
+        <!-- Economic Control & Learning Loop Section -->
+        <div class="absolute" style="left: 88px; top: 928px; width: 1170px; height: 157px;">
+            <svg style="width: 1178px; height: 165px;" fill="none" preserveAspectRatio="none" viewBox="0 0 1178 165">
+                <g filter="url(#filter0_dd_1_178)">
+                    <path d="M4 12C4 5.37258 9.37258 0 16 0H1162C1168.63 0 1174 5.37258 1174 12V145C1174 151.627 1168.63 157 1162 157H16C9.37258 157 4 151.627 4 145V12Z" fill="url(#paint0_linear_1_178)"/>
+                    <path d="M16 1H1162C1168.08 1.00001 1173 5.92487 1173 12V145C1173 151.075 1168.08 156 1162 156H16C9.92487 156 5 151.075 5 145V12C5 5.92487 9.92487 1 16 1Z" stroke="#5FFBF1" stroke-opacity="0.15" stroke-width="2"/>
+                </g>
+                <defs>
+                    <filter id="filter0_dd_1_178" x="0" y="0" width="1178" height="165">
+                        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1_178"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="effect1_dropShadow_1_178" result="effect2_dropShadow_1_178"/>
+                        <feBlend in="SourceGraphic" in2="effect2_dropShadow_1_178" result="shape"/>
+                    </filter>
+                    <linearGradient id="paint0_linear_1_178" x1="31.8571" y1="-78.5" x2="1201.86" y2="-78.5">
+                        <stop stop-color="#0D1B2A"/>
+                        <stop offset="0.9999" stop-color="#0D1B2A"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <p class="absolute font-bold clickable-term" style="left: 107px; top: 935px; font-size: 25px; letter-spacing: 1.25px; line-height: normal;" data-term="Economic Control & Learning Loop">
+            <span style="color: #9bffb6;">Economic Control</span><span style="color: #3b82f6;"> & Learning Loop</span>
+        </p>
+
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 979px; font-size: 12px; letter-spacing: 0.6px;" data-term="£ EBITDA & cash impact attribution">• £ EBITDA & cash impact attribution</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 1005px; font-size: 12px; letter-spacing: 0.6px;" data-term="Risk events prevented (not just detected)">• Risk events prevented (not just detected)</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 1031px; font-size: 12px; letter-spacing: 0.6px;" data-term="Decision outcomes measured">• Decision outcomes measured</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 107px; top: 1057px; font-size: 12px; letter-spacing: 0.6px;" data-term="Continuous system self-calibration">• Continuous system self-calibration</p>
+
+        <!-- Canonical Commercial Object Model Section -->
+        <div class="absolute" style="left: 88px; top: 1121px; width: 1173px; height: 183px;">
+            <svg style="width: 1181px; height: 191px;" fill="none" preserveAspectRatio="none" viewBox="0 0 1181 191">
+                <g filter="url(#filter0_dd_1_194)">
+                    <path d="M4 12C4 5.37258 9.37258 0 16 0H1165C1171.63 0 1177 5.37258 1177 12V171C1177 177.627 1171.63 183 1165 183H590.5H16C9.37259 183 4 177.627 4 171V12Z" fill="url(#paint0_linear_1_194)"/>
+                    <path d="M16 1H1165C1171.08 1 1176 5.92487 1176 12V171C1176 177.075 1171.08 182 1165 182H16C9.92487 182 5 177.075 5 171V12C5 5.92487 9.92487 1 16 1Z" stroke="#5FFBF1" stroke-opacity="0.15" stroke-width="2"/>
+                </g>
+                <defs>
+                    <filter id="filter0_dd_1_194" x="0" y="0" width="1181" height="191">
+                        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1_194"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="effect1_dropShadow_1_194" result="effect2_dropShadow_1_194"/>
+                        <feBlend in="SourceGraphic" in2="effect2_dropShadow_1_194" result="shape"/>
+                    </filter>
+                    <linearGradient id="paint0_linear_1_194" x1="31.9286" y1="-91.5" x2="1204.93" y2="-91.5">
+                        <stop stop-color="#0F172A"/>
+                        <stop offset="0.9999" stop-color="#0F172A"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <p class="absolute font-bold clickable-term" style="left: 107px; top: 1131px; font-size: 25px; letter-spacing: 1.25px; line-height: normal;" data-term="Canonical Commercial Object Model">
+            <span style="color: #5ffbf1;">Canonical</span><span style="color: #3b82f6;"> Commercial Object Model</span>
+        </p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 1179px; font-size: 14px; letter-spacing: 0.7px;" data-term="ERP-independent system of truth">
+            ERP-independent system of truth
+        </p>
+
+        <!-- Data Objects - 5 bullet points in one line -->
+        <p class="absolute font-semibold text-slate clickable-term z-10" style="left: 107px; top: 1211px; font-size: 12px; letter-spacing: 0.6px;" data-term="Counterparties (customers & suppliers)">• Counterparties (customers & suppliers)</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 322px; top: 1211px; font-size: 12px; letter-spacing: 0.6px;" data-term="Categories & Demand Drivers">• Categories & Demand Drivers</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 557px; top: 1211px; font-size: 12px; letter-spacing: 0.6px;" data-term="Prices, Indices, & Benchmarks">• Prices, Indices, & Benchmarks</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 792px; top: 1211px; font-size: 12px; letter-spacing: 0.6px;" data-term="Obligations, Clauses & Risks">• Obligations, Clauses & Risks</p>
+        <p class="absolute font-semibold text-slate clickable-term" style="left: 1027px; top: 1211px; font-size: 12px; letter-spacing: 0.6px;" data-term="Budgets, Forecasts & Actuals">• Budgets, Forecasts & Actuals</p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 1265px; font-size: 14px; letter-spacing: 0.7px; width: 900px;" data-term="All use cases reuse the same commercial objects - no re-platforming, no duplication">
+            All use cases reuse the same commercial objects - no re-platforming, no duplication
+        </p>
+
+        <!-- ERP Displacement & Execution Layer Section -->
+        <div class="absolute" style="left: 88px; top: 1340px; width: 1170px; height: 341px;">
+            <svg style="width: 1178px; height: 349px;" fill="none" preserveAspectRatio="none" viewBox="0 0 1178 349">
+                <g filter="url(#filter0_dd_1_205)">
+                    <path d="M4 12C4 5.37258 9.37258 0 16 0H1162C1168.63 0 1174 5.37258 1174 12V329C1174 335.627 1168.63 341 1162 341H16C9.37258 341 4 335.627 4 329V12Z" fill="url(#paint0_linear_1_205)"/>
+                    <path d="M16 1H1162C1168.08 1 1173 5.92487 1173 12V329C1173 335.075 1168.08 340 1162 340H16C9.92487 340 5 335.075 5 329V12C5 5.92487 9.92487 1 16 1Z" stroke="#D1DAE5" stroke-opacity="0.8"/>
+                </g>
+                <defs>
+                    <filter id="filter0_dd_1_205" x="0" y="0" width="1178" height="349">
+                        <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1_205"/>
+                        <feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+                        <feOffset dy="4"/>
+                        <feGaussianBlur stdDeviation="2"/>
+                        <feComposite in2="hardAlpha" operator="out"/>
+                        <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+                        <feBlend in2="effect1_dropShadow_1_205" result="effect2_dropShadow_1_205"/>
+                        <feBlend in="SourceGraphic" in2="effect2_dropShadow_1_205" result="shape"/>
+                    </filter>
+                    <linearGradient id="paint0_linear_1_205" x1="31.8571" y1="-170.5" x2="1201.86" y2="-170.5">
+                        <stop stop-color="#0F172A"/>
+                        <stop offset="0.9999" stop-color="#0F172A"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <p class="absolute font-bold text-blue clickable-term" style="left: 107px; top: 1356px; font-size: 25px; letter-spacing: 1.25px;" data-term="ERP Displacement & Execution Layer">
+            ERP Displacement & Execution Layer
+        </p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 1409px; font-size: 16px; letter-spacing: 0.8px;" data-term="Decisions enforced without owning the transaction stack">
+            Decisions enforced without owning the transaction stack
+        </p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 1451px; font-size: 16px; letter-spacing: 0.8px;" data-term="Connects to (initially):">
+            Connects to (initially):
+        </p>
+
+        <p class="absolute font-semibold text-slate" style="left: 107px; top: 1493px; font-size: 12px; letter-spacing: 0.6px;">
+            <span style="color: #5ffbf1;">ERP: </span>SAP, Oracle, Netsuite
+        </p>
+        <p class="absolute font-semibold text-slate" style="left: 107px; top: 1519px; font-size: 12px; letter-spacing: 0.6px;">
+            <span style="color: #5ffbf1;">S2P: </span>Coupa, Ivalua, GEP
+        </p>
+        <p class="absolute font-semibold text-slate" style="left: 107px; top: 1545px; font-size: 12px; letter-spacing: 0.6px;">
+            <span style="color: #5ffbf1;">DATALAKE: </span>Snowflake, Databricks, Azure
+        </p>
+        <p class="absolute font-semibold text-slate" style="left: 107px; top: 1571px; font-size: 12px; letter-spacing: 0.6px;">
+            <span style="color: #5ffbf1;">CRM: </span>Salesforce, Dynamics 365
+        </p>
+
+        <p class="absolute font-bold text-white clickable-term" style="left: 107px; top: 1609px; font-size: 16px; letter-spacing: 0.8px; white-space: nowrap;" data-term="ERP starts as a data source → becomes a ledger → is switched off">
+            ERP starts as a data source → becomes a ledger → is switched off
+        </p>
+
+        <!-- Spendkey Logo -->
+        <div class="absolute" style="left: 50%; transform: translateX(-50%); margin-left: -587px; top: 1770px; width: 164px; height: 26px;">
+            <svg fill="none" preserveAspectRatio="none" viewBox="0 0 164 26">
+                <g clip-path="url(#clip0_1_180)">
+                    <path d="M37.1361 11.3492C37.4452 11.3492 37.8674 11.3553 38.4073 11.3636C38.9449 11.3739 39.5239 11.4151 40.1399 11.4872C40.758 11.5573 41.3784 11.683 42.0053 11.8561C42.6321 12.0313 43.2002 12.2827 43.7052 12.6125C44.2124 12.9402 44.6216 13.3626 44.9416 13.8758C45.2615 14.391 45.4204 15.0278 45.4204 15.7883C45.4204 16.9815 45.1418 17.9316 44.5781 18.6405C44.0165 19.3515 43.3287 19.8915 42.5146 20.2604C41.7005 20.6313 40.8255 20.8663 39.8917 20.9693C38.9558 21.0724 38.1265 21.1218 37.3995 21.1218C37.2689 21.1218 36.9816 21.1177 36.544 21.1053C36.1022 21.095 35.5907 21.0394 35.0073 20.9364C34.424 20.8333 33.808 20.6684 33.1594 20.4438C32.5085 20.215 31.9143 19.8936 31.3767 19.4711C30.8369 19.0507 30.3907 18.5045 30.0402 17.8368C29.6876 17.1691 29.5135 16.3509 29.5135 15.3844H33.5403C33.5403 15.5678 33.5751 15.7903 33.6404 16.0459C33.7057 16.3035 33.8602 16.5549 34.104 16.8022C34.3434 17.0495 34.7091 17.2618 35.1923 17.4349C35.6756 17.6101 36.3373 17.707 37.1731 17.7276C38.207 17.7482 39.0058 17.709 39.5674 17.606C40.129 17.5029 40.5404 17.3649 40.8038 17.1876C41.0671 17.0145 41.2282 16.8332 41.2848 16.6497C41.3392 16.4643 41.3653 16.2891 41.3653 16.1242C41.3653 15.9408 41.3327 15.7533 41.2674 15.5698C41.2021 15.3864 41.0323 15.2154 40.7559 15.0608C40.4816 14.9062 40.0528 14.7785 39.4673 14.6754C38.8839 14.5744 38.0764 14.5126 37.0425 14.492C36.2502 14.4714 35.4579 14.3683 34.6656 14.1829C33.8733 13.9974 33.1572 13.7171 32.5194 13.3338C31.8795 12.9546 31.3636 12.4765 30.9675 11.8994C30.5713 11.3244 30.3732 10.6464 30.3732 9.86327C30.3732 8.99976 30.5713 8.24342 30.9675 7.59631C31.3636 6.94713 31.886 6.41955 32.5347 6.00737C33.1855 5.59726 33.9277 5.28813 34.7635 5.08204C35.6016 4.87801 36.4809 4.77497 37.4038 4.77497C37.8892 4.77497 38.5379 4.82649 39.3541 4.92953C40.166 5.03258 40.9648 5.26958 41.7441 5.63847C42.5255 6.00737 43.1981 6.5535 43.7596 7.27275C44.3212 7.99199 44.5889 8.97091 44.5672 10.2033H40.5382C40.5382 9.54589 40.3031 9.02655 39.8286 8.64529C39.3563 8.26609 38.5139 8.07443 37.3037 8.07443C36.4026 8.07443 35.6756 8.23312 35.127 8.55255C34.5764 8.87199 34.3021 9.30889 34.3021 9.86327C34.3021 10.4176 34.5655 10.7783 35.0944 11.005C35.6233 11.2317 36.3046 11.345 37.1404 11.345" fill="white"/>
+                    <path d="M47.1378 13.0474C47.1378 11.7532 47.2814 10.595 47.5666 9.57688C47.8517 8.55881 48.3088 7.6953 48.9357 6.98636C49.5626 6.27742 50.3614 5.73335 51.33 5.35209C52.2964 4.97082 53.4762 4.78328 54.8627 4.78328C56.3145 4.8245 57.6118 5.13157 58.7567 5.70656C59.24 5.95386 59.7188 6.2733 60.1912 6.6628C60.6657 7.05231 61.0814 7.54074 61.4449 8.12809C61.8062 8.71544 62.1044 9.40789 62.3373 10.2116C62.5681 11.0133 62.6834 11.9489 62.6834 13.0185C62.6834 14.0881 62.5789 15.0217 62.37 15.8234C62.161 16.6251 61.8846 17.3155 61.5472 17.8905C61.2033 18.4675 60.8202 18.9436 60.3892 19.3248C59.9604 19.7061 59.5142 20.0193 59.0528 20.2646C57.9971 20.819 56.7869 21.1075 55.4221 21.1281C54.7408 21.0889 54.0791 20.9529 53.4414 20.7283C52.8907 20.5222 52.3291 20.1925 51.7588 19.7391C51.1863 19.2877 50.7118 18.6303 50.3396 17.7647L51.0645 18.6592V26H47.1356V13.0474H47.1378ZM54.8627 8.42073C54.0029 8.42073 53.3216 8.55469 52.8145 8.82054C52.3095 9.08845 51.9286 9.44292 51.6761 9.88395C51.4236 10.325 51.2582 10.8196 51.182 11.3637C51.1036 11.9098 51.0666 12.458 51.0666 13.0144C51.0666 13.4678 51.1102 13.9604 51.1994 14.4941C51.2865 15.0279 51.4693 15.5266 51.7457 15.9903C52.0222 16.454 52.4053 16.8394 52.9015 17.1465C53.3956 17.4556 54.0486 17.6102 54.8649 17.6102C55.6811 17.6102 56.332 17.4556 56.8304 17.1465C57.3245 16.8394 57.7032 16.454 57.9688 15.9903C58.2322 15.5287 58.4085 15.03 58.4955 14.4941C58.5826 13.9604 58.6283 13.4678 58.6283 13.0144C58.6283 12.561 58.5826 12.0685 58.4955 11.5327C58.4063 10.9989 58.23 10.4981 57.9688 10.0365C57.7032 9.57276 57.3267 9.18738 56.8304 8.87825C56.3341 8.57117 55.679 8.41661 54.8649 8.41661" fill="white"/>
+                    <path d="M80.1467 11.0113C80.1902 11.3204 80.2316 11.6398 80.2642 11.9675C80.2969 12.2952 80.3121 12.6455 80.3121 13.0165V13.5729H68.7606C68.8042 13.9212 68.8586 14.2777 68.9261 14.6363C68.9914 14.997 69.1002 15.3515 69.2547 15.6997C69.4963 16.2335 69.8707 16.7075 70.3779 17.1176C70.885 17.5298 71.5881 17.7338 72.4892 17.7338C73.3904 17.7338 74.0956 17.5298 74.6028 17.1176C75.1099 16.7075 75.4821 16.2335 75.7259 15.6997H80.0183C79.8398 16.419 79.5938 17.0455 79.276 17.5813C78.9561 18.1172 78.6034 18.5808 78.2204 18.9704C77.8329 19.3599 77.4215 19.6834 76.9818 19.941C76.54 20.1986 76.1112 20.4088 75.6933 20.5737C74.6811 20.9447 73.6124 21.1281 72.4892 21.1281C71.0178 21.1075 69.7053 20.821 68.5626 20.2646C68.0772 20.0193 67.5983 19.704 67.126 19.3248C66.6515 18.9436 66.2357 18.4654 65.8722 17.8905C65.5065 17.3155 65.217 16.6251 64.9972 15.8234C64.7774 15.0217 64.6664 14.0881 64.6664 13.0185C64.6664 11.9489 64.7774 11.0133 64.9972 10.2116C65.217 9.40995 65.5087 8.71544 65.8722 8.12809C66.2335 7.5428 66.6515 7.05437 67.126 6.6628C67.5983 6.2733 68.0772 5.95386 68.5626 5.70656C69.7053 5.13157 71.0178 4.82244 72.4892 4.78328C73.7016 4.8245 74.8357 5.05944 75.8913 5.49223C76.331 5.6777 76.7751 5.91883 77.2278 6.21559C77.6784 6.51442 78.0963 6.88332 78.4816 7.32641C78.8668 7.76949 79.2086 8.29296 79.5068 8.89885C79.805 9.50475 80.0183 10.2096 80.1489 11.0113M75.9915 11.0113C75.8805 10.6836 75.7433 10.3538 75.5801 10.0262C75.4125 9.69641 75.1883 9.39759 74.9031 9.13173C74.6158 8.86382 74.2763 8.65155 73.8801 8.49904C73.484 8.34448 73.0225 8.26823 72.4914 8.26823C71.9603 8.26823 71.5032 8.34448 71.1049 8.49904C70.7087 8.65361 70.367 8.86382 70.0819 9.13173C69.7945 9.39759 69.566 9.69641 69.3897 10.0262C69.2112 10.3538 69.0806 10.6836 68.9914 11.0113H75.9915V11.0113Z" fill="white"/>
+                    <path d="M89.7522 4.78121C89.8175 4.78121 90.0548 4.79151 90.4618 4.81212C90.8689 4.83273 91.3477 4.91928 91.8962 5.07385C92.4447 5.22842 93.0303 5.46954 93.6463 5.79928C94.2623 6.12696 94.8347 6.60096 95.3636 7.21716C95.8926 7.83336 96.3257 8.61031 96.6674 9.54595C97.007 10.4816 97.179 11.6377 97.179 13.0165V20.8189H93.1522V13.0165C93.1522 12.5631 93.1086 12.1014 93.0216 11.6274C92.9323 11.1534 92.7669 10.7227 92.5253 10.3311C92.2837 9.94164 91.9419 9.61602 91.5023 9.36047C91.0604 9.10286 90.4792 8.97509 89.7522 8.97509C89.0252 8.97509 88.4419 9.10286 88.0022 9.36047C87.5625 9.61808 87.2208 9.94164 86.9792 10.3311C86.7354 10.7227 86.5721 11.1534 86.4851 11.6274C86.3958 12.0994 86.3523 12.5631 86.3523 13.0165V20.8189H82.3255V13.0165C82.3255 11.6377 82.4953 10.4816 82.8348 9.54595C83.1787 8.61031 83.6141 7.83336 84.1408 7.21716C84.6676 6.60096 85.24 6.12696 85.856 5.79928C86.472 5.46954 87.0554 5.22842 87.6061 5.07385C88.1546 4.91928 88.6313 4.83273 89.0252 4.81212C89.4214 4.79151 89.663 4.78121 89.7501 4.78121" fill="white"/>
+                    <path d="M110.779 7.37175V0H114.708V12.9835C114.708 14.0531 114.597 14.9887 114.377 15.7904C114.157 16.5921 113.865 17.2846 113.502 17.8719C113.138 18.4572 112.727 18.9415 112.265 19.3228C111.804 19.704 111.33 20.0173 110.846 20.2625C109.701 20.8169 108.415 21.1054 106.983 21.126C105.509 21.1054 104.199 20.819 103.054 20.2625C102.571 20.0173 102.092 19.702 101.619 19.3228C101.145 18.9415 100.727 18.4634 100.366 17.8884C100.004 17.3134 99.7106 16.623 99.4907 15.8213C99.2709 15.0197 99.162 14.0861 99.162 13.0165C99.162 11.9469 99.2665 11.0113 99.4755 10.2096C99.6844 9.4079 99.9565 8.71338 100.298 8.12603C100.64 7.54074 101.023 7.05232 101.454 6.66075C101.885 6.27124 102.329 5.95181 102.793 5.7045C103.848 5.12952 105.056 4.82039 106.423 4.78123C107.105 4.84306 107.766 4.99556 108.402 5.24287C108.953 5.46956 109.514 5.81373 110.087 6.27537C110.659 6.737 111.134 7.4006 111.506 8.26411L110.781 7.36969L110.779 7.37175ZM106.983 17.6122C107.797 17.6122 108.452 17.4577 108.946 17.1485C109.442 16.8415 109.825 16.454 110.102 15.9924C110.376 15.5308 110.559 15.032 110.646 14.4962C110.733 13.9624 110.777 13.4699 110.777 13.0165C110.777 12.5631 110.733 12.0705 110.646 11.5347C110.559 11.001 110.374 10.5022 110.102 10.0385C109.825 9.57483 109.442 9.18944 108.946 8.88237C108.45 8.5753 107.797 8.42074 106.983 8.42074C106.169 8.42074 105.514 8.5753 105.019 8.88237C104.525 9.19151 104.144 9.57689 103.881 10.0385C103.615 10.5002 103.441 11.001 103.354 11.5347C103.267 12.0685 103.222 12.5631 103.222 13.0165C103.222 13.4699 103.265 13.9624 103.354 14.4962C103.441 15.03 103.618 15.5287 103.881 15.9924C104.144 16.4561 104.525 16.8415 105.019 17.1485C105.516 17.4577 106.169 17.6122 106.983 17.6122Z" fill="white"/>
+                    <path d="M121.046 20.819H117.019V0H121.046V11.4111L125.965 5.18104H130.421L125.336 11.6893L132.434 20.819H127.979L123.059 14.5271L121.046 16.9631V20.819Z" fill="white"/>
+                    <path d="M147.564 11.0113C147.608 11.3204 147.645 11.6398 147.679 11.9675C147.712 12.2952 147.727 12.6455 147.727 13.0165V13.5729H136.176C136.219 13.9212 136.276 14.2777 136.339 14.6363C136.407 14.997 136.518 15.3515 136.67 15.6997C136.909 16.2335 137.286 16.7075 137.793 17.1176C138.298 17.5298 139.003 17.7338 139.904 17.7338C140.806 17.7338 141.511 17.5298 142.016 17.1176C142.523 16.7075 142.897 16.2335 143.141 15.6997H147.431C147.255 16.419 147.007 17.0455 146.689 17.5813C146.369 18.1172 146.017 18.5808 145.631 18.9704C145.248 19.3599 144.835 19.6834 144.395 19.941C143.955 20.1986 143.524 20.4088 143.106 20.5737C142.094 20.9447 141.028 21.1281 139.904 21.1281C138.431 21.1075 137.121 20.821 135.976 20.2646C135.492 20.0193 135.014 19.704 134.541 19.3248C134.067 18.9436 133.649 18.4654 133.287 17.8905C132.926 17.3155 132.634 16.6251 132.412 15.8234C132.193 15.0217 132.084 14.0881 132.084 13.0185C132.084 11.9489 132.193 11.0133 132.412 10.2116C132.634 9.40995 132.926 8.71544 133.287 8.12809C133.649 7.5428 134.067 7.05437 134.541 6.6628C135.014 6.2733 135.492 5.95386 135.976 5.70656C137.118 5.13157 138.431 4.82244 139.904 4.78328C141.115 4.8245 142.249 5.05944 143.304 5.49223C143.744 5.6777 144.188 5.91883 144.641 6.21559C145.091 6.51442 145.509 6.88332 145.895 7.32641C146.28 7.76949 146.622 8.29296 146.918 8.89885C147.216 9.50475 147.429 10.2096 147.562 11.0113M143.402 11.0113C143.294 10.6836 143.156 10.3538 142.991 10.0262C142.826 9.69641 142.601 9.39759 142.314 9.13173C142.027 8.86382 141.687 8.65155 141.291 8.49904C140.895 8.34448 140.431 8.26823 139.904 8.26823C139.378 8.26823 138.914 8.34448 138.518 8.49904C138.122 8.65361 137.78 8.86382 137.495 9.13173C137.21 9.39759 136.979 9.69641 136.803 10.0262C136.626 10.3538 136.494 10.6836 136.407 11.0113H143.402V11.0113Z" fill="white"/>
+                    <path d="M158.029 22.9457C157.788 23.665 157.424 24.2276 156.941 24.6274C156.456 25.0272 155.959 25.3302 155.454 25.5362C154.882 25.7609 154.268 25.9154 153.604 25.9979H148.389V22.3893H151.756C152.394 22.3893 152.834 22.3068 153.078 22.142C153.319 21.9771 153.474 21.7916 153.539 21.5876C153.604 21.3609 153.583 21.093 153.474 20.7859L148.091 5.17891H152.152L156.047 17.2701L159.941 5.17891H164L158.025 22.9437L158.029 22.9457Z" fill="white"/>
+                    <path clip-rule="evenodd" d="M0.10252 12.2539C0.065517 10.7866 0.0132774 9.31923 0.000217498 7.84983C-0.0128424 6.49377 0.561793 5.43036 1.84602 4.75852C4.57771 3.33033 7.31812 1.91039 10.0455 0.473955C10.5069 0.230772 10.681 0.247259 10.6876 0.807817C10.705 2.65642 10.7355 4.50709 10.8182 6.35363C10.8378 6.79054 10.6049 6.90183 10.3001 7.06051C8.36944 8.06622 6.4431 9.08429 4.51459 10.0962C4.36876 10.4218 4.05096 10.5619 3.75494 10.7248C2.83639 11.2255 1.89826 11.6934 0.953591 12.1468C0.698922 12.2683 0.429018 12.5321 0.104697 12.2519" fill="white" fill-rule="evenodd"/>
+                    <path clip-rule="evenodd" d="M0.102535 12.254C1.52606 11.8047 2.73628 10.9577 4.06186 10.325C4.21423 10.2529 4.36224 10.1725 4.51243 10.0963C6.29511 11.1411 8.2258 11.9181 10.0977 12.7981C10.7377 13.099 11.0228 13.4287 11.0076 14.1418C10.9749 15.7719 11.0359 17.4062 11.1033 19.0384C11.1294 19.6752 11.0228 19.9081 10.3176 19.568C7.42697 18.177 4.51896 16.8188 1.62401 15.4319C0.230957 14.7683 -0.0389473 13.5936 0.102535 12.254Z" fill="#5CEAD2" fill-rule="evenodd"/>
+                    <path clip-rule="evenodd" d="M20.2672 15.3391C21.7669 16.0171 23.2666 16.6951 24.7685 17.3752C24.9905 18.9271 24.3723 20.0894 22.9314 20.8457C20.2672 22.2451 17.5986 23.632 14.9235 25.0149C14.1225 25.4291 14.092 25.4044 14.0702 24.543C14.0267 22.853 14.0202 21.1631 13.9396 19.4773C13.9157 18.9353 14.0855 18.6468 14.5926 18.3954C16.2469 17.5751 17.8772 16.7075 19.5119 15.8522C19.7818 15.7121 20.1017 15.6297 20.265 15.3391" fill="white" fill-rule="evenodd"/>
+                    <path clip-rule="evenodd" d="M20.267 15.3391C18.3515 14.4179 16.4448 13.4781 14.5119 12.5899C14.0244 12.3652 13.8546 12.1056 13.8524 11.6006C13.848 9.85921 13.8045 8.11571 13.7414 6.37427C13.7218 5.80753 13.872 5.70448 14.414 5.96209C17.3568 7.36761 20.3127 8.7484 23.2599 10.1457C24.1588 10.5723 24.6421 11.275 24.6682 12.2292C24.7139 13.9439 24.7335 15.6585 24.7661 17.3732C24.5506 17.5751 24.3286 17.4494 24.1349 17.3546C22.9856 16.8002 21.8168 16.2809 20.6588 15.743C20.4738 15.6585 20.3236 15.5369 20.267 15.335" fill="#5CEAD2" fill-rule="evenodd"/>
+                </g>
+                <defs>
+                    <clipPath id="clip0_1_180">
+                        <rect fill="white" height="26" width="164"/>
+                    </clipPath>
+                </defs>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        // Terminology Data
+        const terminologyData = {
+            "Spendkey Commercial Operating System": {
+                term: "Spendkey Commercial Operating System",
+                explanation: "This represents the overarching vision of Spendkey. It is not a product feature but a structural shift: moving commercial authority from fragmented systems and manual processes into a unified decision-first control layer. It implies Spendkey is not analytics software, but an operating system for commercial control.",
+                category: "Vision"
+            },
+            "Commercial Control Domains - Where authority shifts to the system": {
+                term: "Commercial Control Domains – Where authority shifts to the system",
+                explanation: "These are not use cases. They are domains of enterprise authority that traditionally sit across multiple teams. Spendkey shifts decision authority in these domains into a structured system layer before transactions occur.",
+                category: "Concept"
+            },
+            "Negotiation": {
+                term: "Negotiation",
+                explanation: "The system influences pricing decisions, contract terms, and commercial commitments before they are agreed. It ensures negotiation decisions are structurally sound.",
+                category: "Control Domain"
+            },
+            "Pricing and Margin": {
+                term: "Pricing and Margin",
+                explanation: "The authority to protect margin before commitment. Includes index exposure, pricing logic, deal thresholds, and structural profitability validation.",
+                category: "Control Domain"
+            },
+            "Compliance and Risk": {
+                term: "Compliance and Risk",
+                explanation: "Covers contractual obligations, regulatory alignment, SLA exposure, and structural risk before operational execution.",
+                category: "Control Domain"
+            },
+            "Intake & Demand": {
+                term: "Intake & Demand",
+                explanation: "Controls how commercial commitments align with demand forecasts, volume expectations, and intake assumptions. Prevents structural over-commitment.",
+                category: "Control Domain"
+            },
+            "Sourcing": {
+                term: "Sourcing",
+                explanation: "Authority over supplier alignment, obligation mirroring, and structural back-to-back protection.",
+                category: "Control Domain"
+            },
+            "Cash & Recovery": {
+                term: "Cash & Recovery",
+                explanation: "Ensures milestone, invoice, and payment terms structurally protect working capital before execution.",
+                category: "Control Domain"
+            },
+            "These are domains of enterprise authority, not point use cases.": {
+                term: "These are domains of enterprise authority, not point use cases.",
+                explanation: "Clarifies that Spendkey is not offering tactical analytics modules. It is shifting authority in entire commercial domains.",
+                category: "Positioning"
+            },
+            "Spendkey CASSIAN": {
+                term: "Spendkey CASSIAN",
+                explanation: "The name of the autonomous reasoning engine powering the decision layer. Represents system intelligence, not dashboards.",
+                category: "System Component"
+            },
+            "Decision-First Commercial Control Plane": {
+                term: "Decision-First Commercial Control Plane",
+                explanation: "The core of Spendkey. A control layer that reasons across contracts, pricing, obligations, and spend before transactions occur. It is upstream of ERP execution.",
+                category: "Core Architecture"
+            },
+            "1. INGEST": {
+                term: "1. INGEST",
+                explanation: "The system ingests structured and unstructured data including contracts, pricing schedules, invoices, indices, and obligations.",
+                category: "Process Step"
+            },
+            "Multi-source commercial reality (structured + unstructured data)": {
+                term: "Multi-source commercial reality (structured + unstructured data)",
+                explanation: "Data comes from ERP, CRM, contracts, S2P, and external index sources. The system unifies these into one commercial model.",
+                category: "Data Layer"
+            },
+            "2. REASON": {
+                term: "2. REASON",
+                explanation: "AI agents interpret relationships across commitments, pricing logic, and risk exposure.",
+                category: "Process Step"
+            },
+            "AI agent reason across contracts, pricing, obligation and spend": {
+                term: "AI agent reason across contracts, pricing, obligation and spend",
+                explanation: "The intelligence layer synthesises multiple sources simultaneously, something ERP cannot structurally do.",
+                category: "Capability"
+            },
+            "3. DECIDE": {
+                term: "3. DECIDE",
+                explanation: "The system produces defensible commercial decisions before execution.",
+                category: "Process Step"
+            },
+            "Prioritised, defensible commercial decisions (before transactions occur)": {
+                term: "Prioritised, defensible commercial decisions (before transactions occur)",
+                explanation: "Outputs are not dashboards but decision gates, alerts, and enforceable thresholds.",
+                category: "Capability"
+            },
+            "4. GOVERN": {
+                term: "4. GOVERN",
+                explanation: "Human-in-the-loop oversight ensures accountability and auditability.",
+                category: "Process Step"
+            },
+            "Human validation, auditability, and policy control": {
+                term: "Human validation, auditability, and policy control",
+                explanation: "Decisions are explainable, traceable, and enforceable under enterprise governance.",
+                category: "Governance"
+            },
+            "Decisions before transactions or workflow": {
+                term: "Decisions before transactions or workflow",
+                explanation: "Emphasises prevention. Control moves upstream, before the ERP records a transaction.",
+                category: "Core Differentiator"
+            },
+            "Autonomous Commercial Control Agents": {
+                term: "Autonomous Commercial Control Agents",
+                explanation: "These are not chatbots. They are domain-specific reasoning engines (margin control, obligation control, etc.).",
+                category: "Architecture"
+            },
+            "Margin & Value Control": {
+                term: "Margin & Value Control",
+                explanation: "Agent monitors structural profitability exposure before commitment.",
+                category: "Agent Type"
+            },
+            "Contract & Obligation Control": {
+                term: "Contract & Obligation Control",
+                explanation: "Agent ensures obligations flow down and are structurally aligned.",
+                category: "Agent Type"
+            },
+            "Pricing, Index & Inflation Control": {
+                term: "Pricing, Index & Inflation Control",
+                explanation: "Agent models index-linked pricing and margin risk.",
+                category: "Agent Type"
+            },
+            "Negotiation & Scenario Control": {
+                term: "Negotiation & Scenario Control",
+                explanation: "Agent simulates commercial outcomes before terms are agreed.",
+                category: "Agent Type"
+            },
+            "Supplier & Counterparty Control": {
+                term: "Supplier & Counterparty Control",
+                explanation: "Agent evaluates structural exposure across suppliers and counterparties.",
+                category: "Agent Type"
+            },
+            "These are control agents, not analytics bots.": {
+                term: "These are control agents, not analytics bots.",
+                explanation: "Clarifies the system is enforcing authority, not generating insights.",
+                category: "Positioning"
+            },
+            "Decisions power control": {
+                term: "Decisions power control",
+                explanation: "Decisions are upstream authority inputs into operational systems.",
+                category: "Architecture"
+            },
+            "Control validates decisions": {
+                term: "Control validates decisions",
+                explanation: "Feedback loop where outcomes refine system intelligence.",
+                category: "Learning Loop"
+            },
+            "ERP-native blind spot": {
+                term: "ERP-native blind spot",
+                explanation: "ERP systems record transactions but do not reason across commitments.",
+                category: "Positioning"
+            },
+            "Sales-Supply-Cash Control Loop": {
+                term: "Sales-Supply-Cash Control Loop",
+                explanation: "The first major application layer. It triangulates commitments across revenue, supply, and cash before execution.",
+                category: "Application Layer"
+            },
+            "Triangulates": {
+                term: "Triangulates",
+                explanation: "System cross-references sales contracts, supply contracts, and actual spend simultaneously.",
+                category: "Capability"
+            },
+            "Sales contracts & commercial commitments": {
+                term: "Sales contracts & commercial commitments",
+                explanation: "Revenue obligations, SLAs, pricing terms.",
+                category: "Data Input"
+            },
+            "Supply Contracts & SoWs": {
+                term: "Supply Contracts & SoWs",
+                explanation: "Supplier pricing, terms, and obligations.",
+                category: "Data Input"
+            },
+            "Actual spend, invoices & cash": {
+                term: "Actual spend, invoices & cash",
+                explanation: "Real financial behaviour.",
+                category: "Data Input"
+            },
+            "Prevents": {
+                term: "Prevents",
+                explanation: "Structural outcomes the system blocks before execution.",
+                category: "Outcome"
+            },
+            "Margin Leakage": {
+                term: "Margin Leakage",
+                explanation: "Loss of profitability due to misaligned commitments.",
+                category: "Risk Prevented"
+            },
+            "Back-to-back obligations conflicts": {
+                term: "Back-to-back obligations conflicts",
+                explanation: "Supplier terms not mirroring customer commitments.",
+                category: "Risk Prevented"
+            },
+            "Price-pass through failure": {
+                term: "Price-pass through failure",
+                explanation: "Failure to recover cost increases from customers.",
+                category: "Risk Prevented"
+            },
+            "Inflation & SLA Misalignment": {
+                term: "Inflation & SLA Misalignment",
+                explanation: "Index shifts or SLA gaps that create exposure.",
+                category: "Risk Prevented"
+            },
+            "Control shifts from transactions to commitments, before value is lost.": {
+                term: "Control shifts from transactions to commitments, before value is lost.",
+                explanation: "Core thesis: authority moves upstream from ERP record-keeping to commitment reasoning.",
+                category: "Thesis"
+            },
+            "The first control loop that displaces ERP trust": {
+                term: "The first control loop that displaces ERP trust",
+                explanation: "The system becomes the trusted authority over structural commercial decisions.",
+                category: "Strategic Narrative"
+            },
+            "Economic Control & Learning Loop": {
+                term: "Economic Control & Learning Loop",
+                explanation: "Measures value created and continuously calibrates the system.",
+                category: "Value Layer"
+            },
+            "£ EBITDA & cash impact attribution": {
+                term: "£ EBITDA & cash impact attribution",
+                explanation: "Quantifies financial impact of prevented leakage.",
+                category: "Value Measurement"
+            },
+            "Risk events prevented (not just detected)": {
+                term: "Risk events prevented (not just detected)",
+                explanation: "Measures prevention, not reporting.",
+                category: "Value Measurement"
+            },
+            "Decision outcomes measured": {
+                term: "Decision outcomes measured",
+                explanation: "Tracks which decisions were followed and their outcomes.",
+                category: "Feedback"
+            },
+            "Continuous system self-calibration": {
+                term: "Continuous system self-calibration",
+                explanation: "Agents improve via feedback loops.",
+                category: "Learning"
+            },
+            "Canonical Commercial Object Model": {
+                term: "Canonical Commercial Object Model",
+                explanation: "A unified enterprise commercial data model independent of ERP.",
+                category: "Data Architecture"
+            },
+            "ERP-independent system of truth": {
+                term: "ERP-independent system of truth",
+                explanation: "The authority layer does not rely on ERP logic.",
+                category: "Positioning"
+            },
+            "Counterparties (customers & suppliers)": {
+                term: "Counterparties (customers & suppliers)",
+                explanation: "All commercial entities represented in structured model.",
+                category: "Data Object"
+            },
+            "Categories & Demand Drivers": {
+                term: "Categories & Demand Drivers",
+                explanation: "Economic and commercial classification layer.",
+                category: "Data Object"
+            },
+            "Prices, Indices, & Benchmarks": {
+                term: "Prices, Indices, & Benchmarks",
+                explanation: "External and internal pricing signals integrated.",
+                category: "Data Object"
+            },
+            "Obligations, Clauses & Risks": {
+                term: "Obligations, Clauses & Risks",
+                explanation: "Contractual obligations, compliance clauses, and risk exposure tracking.",
+                category: "Data Object"
+            },
+            "Budgets, Forecasts & Actuals": {
+                term: "Budgets, Forecasts & Actuals",
+                explanation: "Financial planning data and actual performance metrics.",
+                category: "Data Object"
+            },
+            "All use cases reuse the same commercial objects - no re-platforming, no duplication": {
+                term: "All use cases reuse the same commercial objects – no re-platforming, no duplication",
+                explanation: "Every use case runs off one model. No new systems required per module.",
+                category: "Efficiency"
+            },
+            "ERP Displacement & Execution Layer": {
+                term: "ERP Displacement & Execution Layer",
+                explanation: "Spendkey enforces decisions without owning transaction processing.",
+                category: "Architecture"
+            },
+            "Decisions enforced without owning the transaction stack": {
+                term: "Decisions enforced without owning the transaction stack",
+                explanation: "Control without replacing ERP.",
+                category: "Clarification"
+            },
+            "Connects to (initially):": {
+                term: "Connects to (initially): ERP, S2P, Datalake, CRM",
+                explanation: "Integration layer to existing systems.",
+                category: "Integration"
+            },
+            "ERP starts as a data source → becomes a ledger → is switched off": {
+                term: "ERP starts as a data source → becomes a ledger → is switched off",
+                explanation: "Long-term vision: ERP becomes record-keeping, not decision authority.",
+                category: "Strategic Roadmap"
+            }
+        };
+
+        // Find term data with normalization
+        function findTermData(searchText) {
+            const normalizedSearch = searchText.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+            
+            if (terminologyData[normalizedSearch]) {
+                return terminologyData[normalizedSearch];
+            }
+            
+            const lowerSearch = normalizedSearch.toLowerCase();
+            for (const [key, value] of Object.entries(terminologyData)) {
+                const normalizedKey = key.replace(/\n/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+                if (normalizedKey.includes(lowerSearch) || lowerSearch.includes(normalizedKey)) {
+                    return value;
+                }
+            }
+            
+            return null;
+        }
+
+        // Create and show tooltip
+        function showTooltip(termData, x, y) {
+            // Remove existing tooltip and backdrop
+            const existing = document.querySelector('.tooltip');
+            const existingBackdrop = document.querySelector('.blur-backdrop');
+            if (existing) {
+                existing.remove();
+            }
+            if (existingBackdrop) {
+                existingBackdrop.remove();
+            }
+
+            // Create backdrop
+            const backdrop = document.createElement('div');
+            backdrop.className = 'blur-backdrop';
+            backdrop.onclick = function() {
+                this.remove();
+                const tooltip = document.querySelector('.tooltip');
+                if (tooltip) tooltip.remove();
+            };
+            document.body.appendChild(backdrop);
+
+            // Create tooltip
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.innerHTML = `
+                <div class="tooltip-header">
+                    <h3 class="tooltip-term">${termData.term}</h3>
+                    <div class="tooltip-category">${termData.category}</div>
+                </div>
+                <p class="tooltip-explanation">${termData.explanation}</p>
+                <p class="tooltip-close-text">Click anywhere to close</p>
+            `;
+
+            document.body.appendChild(tooltip);
+
+            // Position tooltip
+            const tooltipWidth = 500;
+            const tooltipHeight = tooltip.offsetHeight;
+
+            let finalX = x;
+            let finalY = y + 10;
+
+            // Prevent going off right edge
+            if (finalX + tooltipWidth > window.innerWidth) {
+                finalX = window.innerWidth - tooltipWidth - 20;
+            }
+
+            // Prevent going off left edge
+            if (finalX < 0) {
+                finalX = 20;
+            }
+
+            // Prevent going off bottom
+            if (finalY + tooltipHeight > window.innerHeight) {
+                finalY = y - tooltipHeight - 10;
+            }
+
+            // Prevent going off top
+            if (finalY < 0) {
+                finalY = 20;
+            }
+
+            tooltip.style.left = finalX + 'px';
+            tooltip.style.top = finalY + 'px';
+        }
+
+        // Add click handlers to all clickable terms
+        document.addEventListener('DOMContentLoaded', function() {
+            const clickableTerms = document.querySelectorAll('.clickable-term');
+            
+            clickableTerms.forEach(term => {
+                term.addEventListener('click', function(e) {
+                    const text = this.textContent.trim();
+                    const termData = findTermData(text);
+                    
+                    if (termData) {
+                        const rect = this.getBoundingClientRect();
+                        showTooltip(termData, rect.left, rect.bottom);
+                    }
+                });
+            });
+
+            // Close tooltip when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.clickable-term') && !e.target.closest('.tooltip')) {
+                    const tooltip = document.querySelector('.tooltip');
+                    const backdrop = document.querySelector('.blur-backdrop');
+                    if (tooltip) {
+                        tooltip.remove();
+                    }
+                    if (backdrop) {
+                        backdrop.remove();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
